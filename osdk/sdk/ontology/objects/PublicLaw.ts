@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LegislativeMeasure } from './LegislativeMeasure.js';
+import type { IndexEntry } from './IndexEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,33 @@ import type {
 
 export namespace PublicLaw {
   export type PropertyKeys =
-    | 'chapterNumber'
-    | 'contentSha256'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enactedAt'
+    | 'enactmentDate'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'measureId'
-    | 'publicLawId'
+    | 'ontologyVerificationState'
+    | 'promotedFromMeasureId'
+    | 'publicLawNumber'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'uslmFilePath'
+    | 'uslmSha256'
     | 'validationDigest';
 
   export interface Links {
-    readonly originatingMeasure: $SingleLinkAccessor<LegislativeMeasure>;
+    readonly indexEntries: IndexEntry.ObjectSet;
+    readonly sourceMeasure: $SingleLinkAccessor<LegislativeMeasure>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChapterNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chapterNumber: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContentSha256'
-     */
-    readonly contentSha256: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +60,15 @@ export namespace PublicLaw {
     /**
      *   property status: active
      *
-     *   display name: 'EnactedAt'
+     *   display name: 'EnactmentDate'
      */
-    readonly enactedAt: $PropType['timestamp'] | undefined;
+    readonly enactmentDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,15 +84,27 @@ export namespace PublicLaw {
     /**
      *   property status: active
      *
-     *   display name: 'MeasureId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measureId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicLawId'
+     *   display name: 'PromotedFromMeasureId'
      */
-    readonly publicLawId: $PropType['string'];
+    readonly promotedFromMeasureId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicLawNumber'
+     */
+    readonly publicLawNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +114,9 @@ export namespace PublicLaw {
     /**
      *   property status: active
      *
-     *   display name: 'UslmFilePath'
+     *   display name: 'UslmSha256'
      */
-    readonly uslmFilePath: $PropType['string'] | undefined;
+    readonly uslmSha256: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +144,16 @@ export interface PublicLaw extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PublicLaw';
-  primaryKeyApiName: 'publicLawId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PublicLaw.ObjectSet;
     props: PublicLaw.Props;
     linksType: PublicLaw.Links;
     strictProps: PublicLaw.StrictProps;
-    requiredProps: 'publicLawId';
+    requiredProps: 'entityId';
     apiName: 'PublicLaw';
-    description: 'A legislative measure that has been enacted into law as a Public Law, with its own USLM full text stored separately from bill versions.';
+    description: 'A legislative measure that has been enacted as a public law by the President.';
     displayName: 'Public Law';
     icon: {
       type: 'blueprint';
@@ -146,30 +162,25 @@ export interface PublicLaw extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      originatingMeasure: $ObjectMetadata.Link<LegislativeMeasure, false>;
+      indexEntries: $ObjectMetadata.Link<IndexEntry, true>;
+      sourceMeasure: $ObjectMetadata.Link<LegislativeMeasure, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'publicLawId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChapterNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      chapterNumber: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContentSha256'
-       */
-      contentSha256: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +196,15 @@ export interface PublicLaw extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnactedAt'
+       *   display name: 'EnactmentDate'
        */
-      enactedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      enactmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +220,27 @@ export interface PublicLaw extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasureId'
+       *   display name: 'OntologyVerificationState'
        */
-      measureId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicLawId'
+       *   display name: 'PromotedFromMeasureId'
        */
-      publicLawId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      promotedFromMeasureId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicLawNumber'
+       */
+      publicLawNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +250,9 @@ export interface PublicLaw extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UslmFilePath'
+       *   display name: 'UslmSha256'
        */
-      uslmFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      uslmSha256: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +262,7 @@ export interface PublicLaw extends $ObjectTypeDefinition {
     };
     rid: 'ri.PublicLaw';
     status: 'ACTIVE';
-    titleProperty: 'publicLawId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +272,7 @@ export const PublicLaw = {
   type: 'object',
   apiName: 'PublicLaw',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'publicLawId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PublicLaw',

@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BillVersion } from './BillVersion.js';
 import type { PublicLaw } from './PublicLaw.js';
 import type { DependencyEdge } from './DependencyEdge.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,23 +22,27 @@ import type {
 export namespace LegislativeMeasure {
   export type PropertyKeys =
     | 'billNumber'
-    | 'chamber'
+    | 'canonicalTargetId'
     | 'congressNumber'
     | 'createdAt'
-    | 'edgeId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'fullTextRetrieved'
+    | 'fullTextIngested'
     | 'governanceStatus'
-    | 'measureId'
+    | 'ingestionTimestamp'
     | 'measureType'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusRecordIngested'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly billVersions: BillVersion.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly publicLaws: PublicLaw.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly sourceEdge: $SingleLinkAccessor<DependencyEdge>;
   }
 
@@ -50,9 +56,9 @@ export namespace LegislativeMeasure {
     /**
      *   property status: active
      *
-     *   display name: 'Chamber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chamber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +74,15 @@ export namespace LegislativeMeasure {
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
-     */
-    readonly edgeId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,9 +92,9 @@ export namespace LegislativeMeasure {
     /**
      *   property status: active
      *
-     *   display name: 'FullTextRetrieved'
+     *   display name: 'FullTextIngested'
      */
-    readonly fullTextRetrieved: $PropType['boolean'] | undefined;
+    readonly fullTextIngested: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +104,9 @@ export namespace LegislativeMeasure {
     /**
      *   property status: active
      *
-     *   display name: 'MeasureId'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly measureId: $PropType['string'];
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -110,9 +116,21 @@ export namespace LegislativeMeasure {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusRecordIngested'
+     */
+    readonly statusRecordIngested: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -146,16 +164,16 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LegislativeMeasure';
-  primaryKeyApiName: 'measureId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LegislativeMeasure.ObjectSet;
     props: LegislativeMeasure.Props;
     linksType: LegislativeMeasure.Links;
     strictProps: LegislativeMeasure.StrictProps;
-    requiredProps: 'measureId';
+    requiredProps: 'entityId';
     apiName: 'LegislativeMeasure';
-    description: 'A single bill, resolution, or concurrent resolution introduced in the 119th Congress, covering all measure types (hr, s, hjres, sjres, hconres, sconres, hres, sres).';
+    description: 'A single bill, resolution, or concurrent resolution introduced in the 119th Congress, covering all chamber types (hr, s, hjres, sjres, hconres, sconres, hres, sres).';
     displayName: 'Legislative Measure';
     icon: {
       type: 'blueprint';
@@ -164,18 +182,20 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       billVersions: $ObjectMetadata.Link<BillVersion, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       publicLaws: $ObjectMetadata.Link<PublicLaw, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       sourceEdge: $ObjectMetadata.Link<DependencyEdge, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'measureId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -187,9 +207,9 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Chamber'
+       *   display name: 'CanonicalTargetId'
        */
-      chamber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +225,15 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
-       */
-      edgeId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,9 +243,9 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FullTextRetrieved'
+       *   display name: 'FullTextIngested'
        */
-      fullTextRetrieved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      fullTextIngested: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,9 +255,9 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasureId'
+       *   display name: 'IngestionTimestamp'
        */
-      measureId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,9 +267,21 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'OntologyVerificationState'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusRecordIngested'
+       */
+      statusRecordIngested: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,7 +297,7 @@ export interface LegislativeMeasure extends $ObjectTypeDefinition {
     };
     rid: 'ri.LegislativeMeasure';
     status: 'ACTIVE';
-    titleProperty: 'measureId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +307,7 @@ export const LegislativeMeasure = {
   type: 'object',
   apiName: 'LegislativeMeasure',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'measureId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LegislativeMeasure',

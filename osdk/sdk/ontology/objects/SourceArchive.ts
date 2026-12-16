@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IndexEntry } from './IndexEntry.js';
+import type { BillVersion } from './BillVersion.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,50 +17,45 @@ import type {
 
 export namespace SourceArchive {
   export type PropertyKeys =
-    | 'annexBackend'
-    | 'archiveCategory'
-    | 'archiveId'
     | 'archivePath'
+    | 'archiveType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryCount'
-    | 'entryId'
+    | 'entityId'
     | 'executionMode'
+    | 'gitAnnexBackend'
     | 'governanceStatus'
-    | 'sha256Checksum'
+    | 'ingestionTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexedEntries: $SingleLinkAccessor<IndexEntry>;
-    readonly indexEntries: IndexEntry.ObjectSet;
+    readonly billVersion: $SingleLinkAccessor<BillVersion>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnnexBackend'
-     */
-    readonly annexBackend: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArchiveCategory'
-     */
-    readonly archiveCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArchiveId'
-     */
-    readonly archiveId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ArchivePath'
      */
     readonly archivePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArchiveType'
+     */
+    readonly archiveType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +71,9 @@ export namespace SourceArchive {
     /**
      *   property status: active
      *
-     *   display name: 'EntryCount'
+     *   display name: 'EntityId'
      */
-    readonly entryCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntryId'
-     */
-    readonly entryId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -94,15 +83,39 @@ export namespace SourceArchive {
     /**
      *   property status: active
      *
+     *   display name: 'GitAnnexBackend'
+     */
+    readonly gitAnnexBackend: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Checksum'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly sha256Checksum: $PropType['string'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,16 +149,16 @@ export interface SourceArchive extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SourceArchive';
-  primaryKeyApiName: 'archiveId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SourceArchive.ObjectSet;
     props: SourceArchive.Props;
     linksType: SourceArchive.Links;
     strictProps: SourceArchive.StrictProps;
-    requiredProps: 'archiveId';
+    requiredProps: 'entityId';
     apiName: 'SourceArchive';
-    description: 'A bulk zip archive from govinfo.gov containing multiple legislative documents, tracked via git-annex with SHA-256 checksums.';
+    description: 'A bulk ZIP archive from govinfo.gov containing raw legislative data for a specific measure type and session.';
     displayName: 'Source Archive';
     icon: {
       type: 'blueprint';
@@ -154,43 +167,36 @@ export interface SourceArchive extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexedEntries: $ObjectMetadata.Link<IndexEntry, false>;
-      indexEntries: $ObjectMetadata.Link<IndexEntry, true>;
+      billVersion: $ObjectMetadata.Link<BillVersion, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'archiveId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AnnexBackend'
-       */
-      annexBackend: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArchiveCategory'
-       */
-      archiveCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArchiveId'
-       */
-      archiveId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ArchivePath'
        */
       archivePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArchiveType'
+       */
+      archiveType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +212,9 @@ export interface SourceArchive extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryCount'
+       *   display name: 'EntityId'
        */
-      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntryId'
-       */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,15 +224,39 @@ export interface SourceArchive extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GitAnnexBackend'
+       */
+      gitAnnexBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Checksum'
+       *   display name: 'IngestionTimestamp'
        */
-      sha256Checksum: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -248,7 +272,7 @@ export interface SourceArchive extends $ObjectTypeDefinition {
     };
     rid: 'ri.SourceArchive';
     status: 'ACTIVE';
-    titleProperty: 'archiveId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -258,7 +282,7 @@ export const SourceArchive = {
   type: 'object',
   apiName: 'SourceArchive',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'archiveId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SourceArchive',

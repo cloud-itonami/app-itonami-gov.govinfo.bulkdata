@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateIndexEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    archiveId: {
-      displayName: 'ArchiveId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    contentSha256: {
-      displayName: 'ContentSha256';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,14 +29,20 @@ export namespace generateIndexEntry {
       nullable: false;
       type: 'boolean';
     };
-    entryId: {
-      displayName: 'EntryId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    entryPath: {
-      displayName: 'EntryPath';
+    entrySha256: {
+      displayName: 'EntrySha256';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entryTitle: {
+      displayName: 'EntryTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,22 +53,34 @@ export namespace generateIndexEntry {
       nullable: false;
       type: 'string';
     };
+    generatedTimestamp: {
+      displayName: 'GeneratedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    indexedAt: {
-      displayName: 'IndexedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    measureId: {
-      displayName: 'MeasureId';
+    indexFile: {
+      displayName: 'IndexFile';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +98,32 @@ export namespace generateIndexEntry {
   };
 
   /**
-   * Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation.
+   * Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law.
    */
   export interface Params {
-    readonly archiveId: ActionParam.PrimitiveType<'string'>;
-
-    readonly contentSha256?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entryId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryPath: ActionParam.PrimitiveType<'string'>;
+    readonly entrySha256: ActionParam.PrimitiveType<'string'>;
+
+    readonly entryTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly generatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly indexedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly indexFile: ActionParam.PrimitiveType<'string'>;
 
-    readonly measureId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace generateIndexEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation.
+     * Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateIndexEntry.Params,
@@ -132,29 +148,31 @@ export namespace generateIndexEntry {
 }
 
 /**
- * Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation.
+ * Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} archiveId
- * @param {ActionParam.PrimitiveType<"string">} [contentSha256]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entryId
- * @param {ActionParam.PrimitiveType<"string">} entryPath
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} entrySha256
+ * @param {ActionParam.PrimitiveType<"string">} entryTitle
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [generatedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [indexedAt]
- * @param {ActionParam.PrimitiveType<"string">} measureId
+ * @param {ActionParam.PrimitiveType<"string">} indexFile
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateIndexEntry extends ActionDefinition<generateIndexEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateIndexEntry';
-    description: 'Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation.';
+    description: 'Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law.';
     displayName: 'Generate Index Entry';
     modifiedEntities: {
       IndexEntry: {
