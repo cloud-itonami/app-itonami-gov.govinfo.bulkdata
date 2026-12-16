@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SourceArchive } from './SourceArchive.js';
+import type { PublicLaw } from './PublicLaw.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +17,32 @@ import type {
 
 export namespace IndexEntry {
   export type PropertyKeys =
-    | 'archiveId'
-    | 'contentSha256'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryId'
-    | 'entryPath'
+    | 'entityId'
+    | 'entrySha256'
+    | 'entryTitle'
     | 'executionMode'
+    | 'generatedTimestamp'
     | 'governanceStatus'
-    | 'indexedAt'
-    | 'measureId'
+    | 'indexFile'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingArchive: $SingleLinkAccessor<SourceArchive>;
-    readonly sourceArchives: SourceArchive.ObjectSet;
+    readonly indexedPublicLaw: $SingleLinkAccessor<PublicLaw>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArchiveId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly archiveId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContentSha256'
-     */
-    readonly contentSha256: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,15 +58,21 @@ export namespace IndexEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntryPath'
+     *   display name: 'EntrySha256'
      */
-    readonly entryPath: $PropType['string'] | undefined;
+    readonly entrySha256: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntryTitle'
+     */
+    readonly entryTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,21 +82,33 @@ export namespace IndexEntry {
     /**
      *   property status: active
      *
+     *   display name: 'GeneratedTimestamp'
+     */
+    readonly generatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IndexedAt'
+     *   display name: 'IndexFile'
      */
-    readonly indexedAt: $PropType['timestamp'] | undefined;
+    readonly indexFile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasureId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measureId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -129,16 +142,16 @@ export interface IndexEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IndexEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IndexEntry.ObjectSet;
     props: IndexEntry.Props;
     linksType: IndexEntry.Links;
     strictProps: IndexEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'IndexEntry';
-    description: 'A navigable index record in laws.edn or relations.edn that maps a legislative document to its location within a source archive.';
+    description: 'A consumer-facing index record in laws.edn or relations.edn that links a measure or public law to its metadata and archive location.';
     displayName: 'Index Entry';
     icon: {
       type: 'blueprint';
@@ -147,31 +160,24 @@ export interface IndexEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingArchive: $ObjectMetadata.Link<SourceArchive, false>;
-      sourceArchives: $ObjectMetadata.Link<SourceArchive, true>;
+      indexedPublicLaw: $ObjectMetadata.Link<PublicLaw, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArchiveId'
+       *   display name: 'CanonicalTargetId'
        */
-      archiveId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContentSha256'
-       */
-      contentSha256: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +193,21 @@ export interface IndexEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryPath'
+       *   display name: 'EntrySha256'
        */
-      entryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      entrySha256: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntryTitle'
+       */
+      entryTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,21 +217,33 @@ export interface IndexEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GeneratedTimestamp'
+       */
+      generatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IndexedAt'
+       *   display name: 'IndexFile'
        */
-      indexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      indexFile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasureId'
+       *   display name: 'OntologyVerificationState'
        */
-      measureId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,7 +259,7 @@ export interface IndexEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.IndexEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -245,7 +269,7 @@ export const IndexEntry = {
   type: 'object',
   apiName: 'IndexEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IndexEntry',

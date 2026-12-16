@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-gov.govinfo.bulkdata under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,25 @@ export const objLegislativeMeasure = defineObject({
   apiName: "LegislativeMeasure",
   displayName: "Legislative Measure",
   pluralDisplayName: "Legislative Measures",
-  description: "A single bill, resolution, or concurrent resolution introduced in the 119th Congress, covering all measure types (hr, s, hjres, sjres, hconres, sconres, hres, sres).",
-  primaryKeyPropertyApiName: "measureId",
-  titlePropertyApiName: "measureId",
+  description: "A single bill, resolution, or concurrent resolution introduced in the 119th Congress, covering all chamber types (hr, s, hjres, sjres, hconres, sconres, hres, sres).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    measureId: str(),
+    entityId: str(),
     measureType: str(),
-    chamber: str(),
     congressNumber: int(),
     billNumber: int(),
-    fullTextRetrieved: bool(),
-    status: str(),
-    edgeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    fullTextIngested: bool(),
+    statusRecordIngested: bool(),
+    ingestionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,21 +156,23 @@ export const objBillVersion = defineObject({
   apiName: "BillVersion",
   displayName: "Bill Version",
   pluralDisplayName: "Bill Versions",
-  description: "A specific version (introduced, engrossed, amended, enrolled) of a legislative measure, containing the USLM-encoded full text.",
-  primaryKeyPropertyApiName: "versionId",
-  titlePropertyApiName: "versionId",
+  description: "A specific version of a legislative measure's full text as extracted from the USLM bulk archive.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    versionId: str(),
-    measureId: str(),
-    versionCode: str(),
-    uslmFilePath: str(),
-    contentSha256: str(),
-    retrievedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    versionLabel: str(),
+    uslmSha256: str(),
+    wordCount: int(),
+    extractionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,44 +182,23 @@ export const objPublicLaw = defineObject({
   apiName: "PublicLaw",
   displayName: "Public Law",
   pluralDisplayName: "Public Laws",
-  description: "A legislative measure that has been enacted into law as a Public Law, with its own USLM full text stored separately from bill versions.",
-  primaryKeyPropertyApiName: "publicLawId",
-  titlePropertyApiName: "publicLawId",
+  description: "A legislative measure that has been enacted as a public law by the President.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    publicLawId: str(),
-    measureId: str(),
-    enactedAt: ts(),
-    uslmFilePath: str(),
-    contentSha256: str(),
-    chapterNumber: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDependencyEdge = defineObject({
-  apiName: "DependencyEdge",
-  displayName: "Dependency Edge",
-  pluralDisplayName: "Dependency Edges",
-  description: "A directed relationship between two legislative measures extracted from BILLSTATUS XML, representing cross-references or dependency links.",
-  primaryKeyPropertyApiName: "edgeId",
-  titlePropertyApiName: "edgeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    edgeId: str(),
-    sourceMeasureId: str(),
-    targetMeasureId: str(),
-    relationType: str(),
-    extractedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    publicLawNumber: int(),
+    enactmentDate: ts(),
+    uslmSha256: str(),
+    promotedFromMeasureId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,22 +208,50 @@ export const objSourceArchive = defineObject({
   apiName: "SourceArchive",
   displayName: "Source Archive",
   pluralDisplayName: "Source Archives",
-  description: "A bulk zip archive from govinfo.gov containing multiple legislative documents, tracked via git-annex with SHA-256 checksums.",
-  primaryKeyPropertyApiName: "archiveId",
-  titlePropertyApiName: "archiveId",
+  description: "A bulk ZIP archive from govinfo.gov containing raw legislative data for a specific measure type and session.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    archiveId: str(),
+    entityId: str(),
     archivePath: str(),
-    archiveCategory: str(),
-    sha256Checksum: str(),
-    entryCount: int(),
-    annexBackend: str(),
-    entryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    archiveType: str(),
+    sha256Digest: str(),
+    gitAnnexBackend: str(),
+    ingestionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDependencyEdge = defineObject({
+  apiName: "DependencyEdge",
+  displayName: "Dependency Edge",
+  pluralDisplayName: "Dependency Edges",
+  description: "A directed edge in the legislative dependency graph extracted from BILLSTATUS records, representing a relationship between two measures.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceMeasureId: str(),
+    targetMeasureId: str(),
+    relationType: str(),
+    extractionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,21 +261,23 @@ export const objIndexEntry = defineObject({
   apiName: "IndexEntry",
   displayName: "Index Entry",
   pluralDisplayName: "Index Entrys",
-  description: "A navigable index record in laws.edn or relations.edn that maps a legislative document to its location within a source archive.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
+  description: "A consumer-facing index record in laws.edn or relations.edn that links a measure or public law to its metadata and archive location.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entryId: str(),
-    measureId: str(),
-    archiveId: str(),
-    entryPath: str(),
-    contentSha256: str(),
-    indexedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    indexFile: str(),
+    entryTitle: str(),
+    entrySha256: str(),
+    generatedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -240,17 +297,17 @@ export const linkHasBillVersion = defineLink({
   toMany: {
     object: objBillVersion,
     metadata: {
-      apiName: "parentMeasure",
-      displayName: "parentMeasure",
-      pluralDisplayName: "parentMeasure",
+      apiName: "measure",
+      displayName: "measure",
+      pluralDisplayName: "measure",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "measureId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkEnactedAsPublicLaw = defineLink({
-  apiName: "enactedAsPublicLaw",
+export const linkPromotedToPublicLaw = defineLink({
+  apiName: "promotedToPublicLaw",
   one: {
     object: objLegislativeMeasure,
     metadata: {
@@ -263,13 +320,36 @@ export const linkEnactedAsPublicLaw = defineLink({
   toMany: {
     object: objPublicLaw,
     metadata: {
-      apiName: "originatingMeasure",
-      displayName: "originatingMeasure",
-      pluralDisplayName: "originatingMeasure",
+      apiName: "sourceMeasure",
+      displayName: "sourceMeasure",
+      pluralDisplayName: "sourceMeasure",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "measureId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourcedFromArchive = defineLink({
+  apiName: "sourcedFromArchive",
+  one: {
+    object: objBillVersion,
+    metadata: {
+      apiName: "sourceArchives",
+      displayName: "sourceArchives",
+      pluralDisplayName: "sourceArchives",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceArchive,
+    metadata: {
+      apiName: "billVersion",
+      displayName: "billVersion",
+      pluralDisplayName: "billVersion",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkDependsOnMeasure = defineLink({
@@ -292,13 +372,13 @@ export const linkDependsOnMeasure = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "edgeId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkContainsEntry = defineLink({
-  apiName: "containsEntry",
+export const linkIndexedAsEntry = defineLink({
+  apiName: "indexedAsEntry",
   one: {
-    object: objSourceArchive,
+    object: objPublicLaw,
     metadata: {
       apiName: "indexEntries",
       displayName: "indexEntries",
@@ -309,49 +389,72 @@ export const linkContainsEntry = defineLink({
   toMany: {
     object: objIndexEntry,
     metadata: {
-      apiName: "containingArchive",
-      displayName: "containingArchive",
-      pluralDisplayName: "containingArchive",
+      apiName: "indexedPublicLaw",
+      displayName: "indexedPublicLaw",
+      pluralDisplayName: "indexedPublicLaw",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "archiveId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkIndexedFromArchive = defineLink({
-  apiName: "indexedFromArchive",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "govinfoBulkdataLegislationToRepositoryAnchor",
   one: {
-    object: objIndexEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "sourceArchives",
-      displayName: "sourceArchives",
-      pluralDisplayName: "sourceArchives",
+      apiName: "govinfoBulkdataLegislationGovernedRecords",
+      displayName: "govinfoBulkdataLegislationGovernedRecords",
+      pluralDisplayName: "govinfoBulkdataLegislationGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSourceArchive,
+    object: objLegislativeMeasure,
     metadata: {
-      apiName: "indexedEntries",
-      displayName: "indexedEntries",
-      pluralDisplayName: "indexedEntries",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entryId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "govinfoBulkdataLegislationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "govinfoBulkdataLegislationDomainItems",
+      displayName: "govinfoBulkdataLegislationDomainItems",
+      pluralDisplayName: "govinfoBulkdataLegislationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegislativeMeasure,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterLegislativeMeasure = defineCreateObjectAction({
   objectType: objLegislativeMeasure,
   apiName: "register-legislative-measure",
   displayName: "Register Legislative Measure",
-  description: "Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state.",
+  description: "Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata.",
   status: "active",
   parameterConfiguration: {
-    measureId: reqStr(),
+    entityId: reqStr(),
     measureType: reqStr(),
-    chamber: reqStr(),
     congressNumber: reqInt(),
+    billNumber: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,13 +467,13 @@ export const actionIngestBillVersion = defineCreateObjectAction({
   objectType: objBillVersion,
   apiName: "ingest-bill-version",
   displayName: "Ingest Bill Version",
-  description: "Record a new bill version extracted from a source archive zip, computing its SHA-256 and linking it to the parent measure.",
+  description: "Extract and ingest a specific version of a bill's full text from the source archive, computing the USLM SHA-256 digest.",
   status: "active",
   parameterConfiguration: {
-    versionId: reqStr(),
-    measureId: reqStr(),
-    versionCode: reqStr(),
-    uslmFilePath: reqStr(),
+    entityId: reqStr(),
+    versionLabel: reqStr(),
+    uslmSha256: reqStr(),
+    wordCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,13 +486,13 @@ export const actionPromoteToPublicLaw = defineCreateObjectAction({
   objectType: objPublicLaw,
   apiName: "promote-to-public-law",
   displayName: "Promote to Public Law",
-  description: "Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry.",
+  description: "Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date.",
   status: "active",
   parameterConfiguration: {
-    publicLawId: reqStr(),
-    measureId: reqStr(),
-    enactedAt: reqTs(),
-    uslmFilePath: reqStr(),
+    entityId: reqStr(),
+    publicLawNumber: reqInt(),
+    enactmentDate: reqTs(),
+    uslmSha256: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,10 +505,10 @@ export const actionExtractDependencyEdge = defineCreateObjectAction({
   objectType: objDependencyEdge,
   apiName: "extract-dependency-edge",
   displayName: "Extract Dependency Edge",
-  description: "Create a directed dependency edge between two measures from structured BILLSTATUS XML cross-reference data.",
+  description: "Parse a BILLSTATUS record to extract a directed dependency edge between two legislative measures.",
   status: "active",
   parameterConfiguration: {
-    edgeId: reqStr(),
+    entityId: reqStr(),
     sourceMeasureId: reqStr(),
     targetMeasureId: reqStr(),
     relationType: reqStr(),
@@ -421,13 +524,13 @@ export const actionGenerateIndexEntry = defineCreateObjectAction({
   objectType: objIndexEntry,
   apiName: "generate-index-entry",
   displayName: "Generate Index Entry",
-  description: "Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation.",
+  description: "Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law.",
   status: "active",
   parameterConfiguration: {
-    entryId: reqStr(),
-    measureId: reqStr(),
-    archiveId: reqStr(),
-    entryPath: reqStr(),
+    entityId: reqStr(),
+    indexFile: reqStr(),
+    entryTitle: reqStr(),
+    entrySha256: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +543,13 @@ export const actionVerifyArchiveIntegrity = defineCreateObjectAction({
   objectType: objSourceArchive,
   apiName: "verify-archive-integrity",
   displayName: "Verify Archive Integrity",
-  description: "Recompute the SHA-256 checksum of a source archive and compare against the recorded value in source-catalog.edn.",
+  description: "Recompute the SHA-256 digest of a source archive and compare against the recorded value in source-catalog.edn.",
   status: "active",
   parameterConfiguration: {
-    archiveId: reqStr(),
+    entityId: reqStr(),
     archivePath: reqStr(),
-    archiveCategory: reqStr(),
-    sha256Checksum: reqStr(),
+    archiveType: reqStr(),
+    sha256Digest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

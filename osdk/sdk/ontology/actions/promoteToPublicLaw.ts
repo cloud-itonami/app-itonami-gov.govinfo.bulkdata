@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteToPublicLaw {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chapterNumber: {
-      displayName: 'ChapterNumber';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    contentSha256: {
-      displayName: 'ContentSha256';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,11 +29,17 @@ export namespace promoteToPublicLaw {
       nullable: false;
       type: 'boolean';
     };
-    enactedAt: {
-      displayName: 'EnactedAt';
+    enactmentDate: {
+      displayName: 'EnactmentDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,16 +53,28 @@ export namespace promoteToPublicLaw {
       nullable: false;
       type: 'string';
     };
-    measureId: {
-      displayName: 'MeasureId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    publicLawId: {
-      displayName: 'PublicLawId';
+    promotedFromMeasureId: {
+      displayName: 'PromotedFromMeasureId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicLawNumber: {
+      displayName: 'PublicLawNumber';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -71,8 +83,8 @@ export namespace promoteToPublicLaw {
       nullable: true;
       type: 'timestamp';
     };
-    uslmFilePath: {
-      displayName: 'UslmFilePath';
+    uslmSha256: {
+      displayName: 'UslmSha256';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,30 +98,34 @@ export namespace promoteToPublicLaw {
   };
 
   /**
-   * Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry.
+   * Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date.
    */
   export interface Params {
-    readonly chapterNumber?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly contentSha256?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enactedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly enactmentDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly measureId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicLawId: ActionParam.PrimitiveType<'string'>;
+    readonly promotedFromMeasureId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicLawNumber: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly uslmFilePath: ActionParam.PrimitiveType<'string'>;
+    readonly uslmSha256: ActionParam.PrimitiveType<'string'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +133,7 @@ export namespace promoteToPublicLaw {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry.
+     * Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteToPublicLaw.Params,
@@ -132,29 +148,31 @@ export namespace promoteToPublicLaw {
 }
 
 /**
- * Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry.
+ * Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [chapterNumber]
- * @param {ActionParam.PrimitiveType<"string">} [contentSha256]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} enactedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} enactmentDate
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} measureId
- * @param {ActionParam.PrimitiveType<"string">} publicLawId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [promotedFromMeasureId]
+ * @param {ActionParam.PrimitiveType<"integer">} publicLawNumber
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} uslmFilePath
+ * @param {ActionParam.PrimitiveType<"string">} uslmSha256
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteToPublicLaw extends ActionDefinition<promoteToPublicLaw.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteToPublicLaw';
-    description: 'Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry.';
+    description: 'Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date.';
     displayName: 'Promote to Public Law';
     modifiedEntities: {
       PublicLaw: {

@@ -14,13 +14,13 @@ export namespace registerLegislativeMeasure {
     billNumber: {
       displayName: 'BillNumber';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    chamber: {
-      displayName: 'Chamber';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     congressNumber: {
@@ -35,17 +35,17 @@ export namespace registerLegislativeMeasure {
       nullable: false;
       type: 'timestamp';
     };
-    edgeId: {
-      displayName: 'EdgeId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,8 +53,8 @@ export namespace registerLegislativeMeasure {
       nullable: false;
       type: 'string';
     };
-    fullTextRetrieved: {
-      displayName: 'FullTextRetrieved';
+    fullTextIngested: {
+      displayName: 'FullTextIngested';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -65,11 +65,11 @@ export namespace registerLegislativeMeasure {
       nullable: false;
       type: 'string';
     };
-    measureId: {
-      displayName: 'MeasureId';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'timestamp';
     };
     measureType: {
       displayName: 'MeasureType';
@@ -77,11 +77,23 @@ export namespace registerLegislativeMeasure {
       nullable: false;
       type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusRecordIngested: {
+      displayName: 'StatusRecordIngested';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,32 +110,36 @@ export namespace registerLegislativeMeasure {
   };
 
   /**
-   * Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state.
+   * Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata.
    */
   export interface Params {
-    readonly billNumber?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly billNumber: ActionParam.PrimitiveType<'integer'>;
 
-    readonly chamber: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly congressNumber: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fullTextRetrieved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly fullTextIngested?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly measureId: ActionParam.PrimitiveType<'string'>;
+    readonly ingestionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly measureType: ActionParam.PrimitiveType<'string'>;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusRecordIngested?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +149,7 @@ export namespace registerLegislativeMeasure {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state.
+     * Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerLegislativeMeasure.Params,
@@ -148,31 +164,33 @@ export namespace registerLegislativeMeasure {
 }
 
 /**
- * Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state.
+ * Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [billNumber]
- * @param {ActionParam.PrimitiveType<"string">} chamber
+ * @param {ActionParam.PrimitiveType<"integer">} billNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"integer">} congressNumber
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [edgeId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [fullTextRetrieved]
+ * @param {ActionParam.PrimitiveType<"boolean">} [fullTextIngested]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} measureId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestionTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} measureType
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [statusRecordIngested]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerLegislativeMeasure extends ActionDefinition<registerLegislativeMeasure.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerLegislativeMeasure';
-    description: 'Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state.';
+    description: 'Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata.';
     displayName: 'Register Legislative Measure';
     modifiedEntities: {
       LegislativeMeasure: {

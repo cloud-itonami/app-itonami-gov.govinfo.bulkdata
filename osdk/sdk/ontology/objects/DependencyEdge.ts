@@ -17,13 +17,16 @@ import type {
 
 export namespace DependencyEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'extractedAt'
+    | 'extractionTimestamp'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'relationType'
+    | 'repositoryAnchorId'
     | 'sourceMeasureId'
     | 'targetMeasureId'
     | 'updatedAt'
@@ -37,15 +40,15 @@ export namespace DependencyEdge {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
+     *   display name: 'CreatedAt'
      */
-    readonly edgeId: $PropType['string'];
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +58,21 @@ export namespace DependencyEdge {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExtractedAt'
+     *   display name: 'ExtractionTimestamp'
      */
-    readonly extractedAt: $PropType['timestamp'] | undefined;
+    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +82,21 @@ export namespace DependencyEdge {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RelationType'
      */
     readonly relationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DependencyEdge';
-  primaryKeyApiName: 'edgeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DependencyEdge.ObjectSet;
     props: DependencyEdge.Props;
     linksType: DependencyEdge.Links;
     strictProps: DependencyEdge.StrictProps;
-    requiredProps: 'edgeId';
+    requiredProps: 'entityId';
     apiName: 'DependencyEdge';
-    description: 'A directed relationship between two legislative measures extracted from BILLSTATUS XML, representing cross-references or dependency links.';
+    description: 'A directed edge in the legislative dependency graph extracted from BILLSTATUS records, representing a relationship between two measures.';
     displayName: 'Dependency Edge';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       targetMeasures: $ObjectMetadata.Link<LegislativeMeasure, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'edgeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +187,15 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
-       */
-      edgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +205,9 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExtractedAt'
+       *   display name: 'ExtractionTimestamp'
        */
-      extractedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +217,21 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RelationType'
        */
       relationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface DependencyEdge extends $ObjectTypeDefinition {
     };
     rid: 'ri.DependencyEdge';
     status: 'ACTIVE';
-    titleProperty: 'edgeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const DependencyEdge = {
   type: 'object',
   apiName: 'DependencyEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'edgeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DependencyEdge',

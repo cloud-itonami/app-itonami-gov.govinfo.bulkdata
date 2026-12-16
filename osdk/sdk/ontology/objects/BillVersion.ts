@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LegislativeMeasure } from './LegislativeMeasure.js';
+import type { SourceArchive } from './SourceArchive.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,33 @@ import type {
 
 export namespace BillVersion {
   export type PropertyKeys =
-    | 'contentSha256'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'extractionTimestamp'
     | 'governanceStatus'
-    | 'measureId'
-    | 'retrievedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'uslmFilePath'
+    | 'uslmSha256'
     | 'validationDigest'
-    | 'versionCode'
-    | 'versionId';
+    | 'versionLabel'
+    | 'wordCount';
 
   export interface Links {
-    readonly parentMeasure: $SingleLinkAccessor<LegislativeMeasure>;
+    readonly measure: $SingleLinkAccessor<LegislativeMeasure>;
+    readonly sourceArchives: SourceArchive.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentSha256'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentSha256: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +60,21 @@ export namespace BillVersion {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExtractionTimestamp'
+     */
+    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +84,15 @@ export namespace BillVersion {
     /**
      *   property status: active
      *
-     *   display name: 'MeasureId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measureId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +102,9 @@ export namespace BillVersion {
     /**
      *   property status: active
      *
-     *   display name: 'UslmFilePath'
+     *   display name: 'UslmSha256'
      */
-    readonly uslmFilePath: $PropType['string'] | undefined;
+    readonly uslmSha256: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,15 +114,15 @@ export namespace BillVersion {
     /**
      *   property status: active
      *
-     *   display name: 'VersionCode'
+     *   display name: 'VersionLabel'
      */
-    readonly versionCode: $PropType['string'] | undefined;
+    readonly versionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'VersionId'
+     *   display name: 'WordCount'
      */
-    readonly versionId: $PropType['string'];
+    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +144,16 @@ export interface BillVersion extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BillVersion';
-  primaryKeyApiName: 'versionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BillVersion.ObjectSet;
     props: BillVersion.Props;
     linksType: BillVersion.Links;
     strictProps: BillVersion.StrictProps;
-    requiredProps: 'versionId';
+    requiredProps: 'entityId';
     apiName: 'BillVersion';
-    description: 'A specific version (introduced, engrossed, amended, enrolled) of a legislative measure, containing the USLM-encoded full text.';
+    description: "A specific version of a legislative measure's full text as extracted from the USLM bulk archive.";
     displayName: 'Bill Version';
     icon: {
       type: 'blueprint';
@@ -146,24 +162,25 @@ export interface BillVersion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentMeasure: $ObjectMetadata.Link<LegislativeMeasure, false>;
+      measure: $ObjectMetadata.Link<LegislativeMeasure, false>;
+      sourceArchives: $ObjectMetadata.Link<SourceArchive, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'versionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContentSha256'
+       *   display name: 'CanonicalTargetId'
        */
-      contentSha256: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +196,21 @@ export interface BillVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExtractionTimestamp'
+       */
+      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +220,15 @@ export interface BillVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasureId'
+       *   display name: 'OntologyVerificationState'
        */
-      measureId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +238,9 @@ export interface BillVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UslmFilePath'
+       *   display name: 'UslmSha256'
        */
-      uslmFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      uslmSha256: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,19 +250,19 @@ export interface BillVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VersionCode'
+       *   display name: 'VersionLabel'
        */
-      versionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      versionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'VersionId'
+       *   display name: 'WordCount'
        */
-      versionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.BillVersion';
     status: 'ACTIVE';
-    titleProperty: 'versionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +272,7 @@ export const BillVersion = {
   type: 'object',
   apiName: 'BillVersion',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'versionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BillVersion',

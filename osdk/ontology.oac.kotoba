@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-gov.govinfo.bulkdata")
   (:iri-base "https://itonami.cloud/ns/govinfo-bulkdata-legislation#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :govinfo-bulkdata-legislation/LegislativeMeasure
     (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/measureId)
-    (:required [:govinfo-bulkdata-legislation/measureId :govinfo-bulkdata-legislation/measureType :govinfo-bulkdata-legislation/chamber :govinfo-bulkdata-legislation/congressNumber :govinfo-bulkdata-legislation/billNumber :govinfo-bulkdata-legislation/fullTextRetrieved :govinfo-bulkdata-legislation/status :govinfo-bulkdata-legislation/edgeId])
-    (:invariant "measureId must match the pattern BILLS-119-<number>-<type> and measureType must be one of: hr, s, hjres, sjres, hconres, sconres, hres, sres")
-    (:meaning "Establishes the canonical identity of a legislative measure within the 119th Congress scope."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/measureType :govinfo-bulkdata-legislation/congressNumber :govinfo-bulkdata-legislation/billNumber :govinfo-bulkdata-legislation/fullTextIngested :govinfo-bulkdata-legislation/statusRecordIngested :govinfo-bulkdata-legislation/ingestionTimestamp])
+    (:invariant "Only measures from the 119th Congress with a valid measureType code may be admitted; measures from other congresses are rejected.")
+    (:meaning "Governs which legislative measures are admitted into the ontology from bulk archives."))
 
   (class :govinfo-bulkdata-legislation/BillVersion
     (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/versionId)
-    (:required [:govinfo-bulkdata-legislation/versionId :govinfo-bulkdata-legislation/measureId :govinfo-bulkdata-legislation/versionCode :govinfo-bulkdata-legislation/uslmFilePath :govinfo-bulkdata-legislation/contentSha256 :govinfo-bulkdata-legislation/retrievedAt])
-    (:invariant "contentSha256 must be a valid 64-character hex string and must match the hash computed at retrieval time.")
-    (:meaning "Tracks the origin and integrity of each bill version through content-addressable hashing."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/versionLabel :govinfo-bulkdata-legislation/uslmSha256 :govinfo-bulkdata-legislation/wordCount :govinfo-bulkdata-legislation/extractionTimestamp])
+    (:invariant "Once a BillVersion's uslmSha256 is set, no subsequent action may alter the versionLabel, wordCount, or extractionTimestamp.")
+    (:meaning "Ensures that ingested bill versions are never modified after extraction."))
 
   (class :govinfo-bulkdata-legislation/PublicLaw
     (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/publicLawId)
-    (:required [:govinfo-bulkdata-legislation/publicLawId :govinfo-bulkdata-legislation/measureId :govinfo-bulkdata-legislation/enactedAt :govinfo-bulkdata-legislation/uslmFilePath :govinfo-bulkdata-legislation/contentSha256 :govinfo-bulkdata-legislation/chapterNumber])
-    (:invariant "A PublicLaw can only be created when the originating LegislativeMeasure has a status indicating enactment.")
-    (:meaning "Distinguishes measures still under deliberation from those enacted as Public Laws."))
-
-  (class :govinfo-bulkdata-legislation/DependencyEdge
-    (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/edgeId)
-    (:required [:govinfo-bulkdata-legislation/edgeId :govinfo-bulkdata-legislation/sourceMeasureId :govinfo-bulkdata-legislation/targetMeasureId :govinfo-bulkdata-legislation/relationType :govinfo-bulkdata-legislation/extractedAt])
-    (:invariant "Each DependencyEdge must reference exactly two distinct LegislativeMeasure instances within the same congress.")
-    (:meaning "Maintains the directed acyclic structure of cross-references between legislative measures."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/publicLawNumber :govinfo-bulkdata-legislation/enactmentDate :govinfo-bulkdata-legislation/uslmSha256 :govinfo-bulkdata-legislation/promotedFromMeasureId])
+    (:invariant "Every DependencyEdge must reference sourceMeasureId and targetMeasureId that exist as LegislativeMeasure entities; dangling references are i")
+    (:meaning "Maintains referential integrity across the legislative dependency graph."))
 
   (class :govinfo-bulkdata-legislation/SourceArchive
     (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/archiveId)
-    (:required [:govinfo-bulkdata-legislation/archiveId :govinfo-bulkdata-legislation/archivePath :govinfo-bulkdata-legislation/archiveCategory :govinfo-bulkdata-legislation/sha256Checksum :govinfo-bulkdata-legislation/entryCount :govinfo-bulkdata-legislation/annexBackend :govinfo-bulkdata-legislation/entryId])
-    (:invariant "sha256Checksum must be present for every SourceArchive and must match the value in source-catalog.edn at verification time.")
-    (:meaning "Ensures that bulk zip archives are preserved with verifiable checksums as recorded in source-catalog.edn."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/archivePath :govinfo-bulkdata-legislation/archiveType :govinfo-bulkdata-legislation/sha256Digest :govinfo-bulkdata-legislation/gitAnnexBackend :govinfo-bulkdata-legislation/ingestionTimestamp])
+    (:invariant "A SourceArchive's sha256Digest must match the value recorded in raw/source-catalog.edn; mismatches trigger a verify-archive-integrity action")
+    (:meaning "Binds source archives to their cryptographic digests for integrity verification."))
+
+  (class :govinfo-bulkdata-legislation/DependencyEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/sourceMeasureId :govinfo-bulkdata-legislation/targetMeasureId :govinfo-bulkdata-legislation/relationType :govinfo-bulkdata-legislation/extractionTimestamp])
+    (:invariant "A LegislativeMeasure may only be promoted to PublicLaw when fullTextIngested is true and the measure has been signed by the President.")
+    (:meaning "Controls the promotion of legislative measures to public law status."))
 
   (class :govinfo-bulkdata-legislation/IndexEntry
     (:extends [:kotoba/Resource])
-    (:implements [:govinfo-bulkdata-legislation/DomainGovernedArtifact])
-    (:primary-key :govinfo-bulkdata-legislation/entryId)
-    (:required [:govinfo-bulkdata-legislation/entryId :govinfo-bulkdata-legislation/measureId :govinfo-bulkdata-legislation/archiveId :govinfo-bulkdata-legislation/entryPath :govinfo-bulkdata-legislation/contentSha256 :govinfo-bulkdata-legislation/indexedAt])
-    (:invariant "entryPath must resolve to a valid location within the referenced SourceArchive, and contentSha256 must match the document hash.")
-    (:meaning "Guarantees that every indexed document can be located via its archive path and content hash without individual API requests."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :govinfo-bulkdata-legislation/entityId)
+    (:required [:govinfo-bulkdata-legislation/entityId :govinfo-bulkdata-legislation/indexFile :govinfo-bulkdata-legislation/entryTitle :govinfo-bulkdata-legislation/entrySha256 :govinfo-bulkdata-legislation/generatedTimestamp])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A consumer-facing index record in laws.edn or relations.edn that links a measure or public law to its metadata and archive location."))
 
   (relation :govinfo-bulkdata-legislation/hasBillVersion
     (:from :govinfo-bulkdata-legislation/LegislativeMeasure)
     (:to :govinfo-bulkdata-legislation/BillVersion)
-    (:foreign-key :govinfo-bulkdata-legislation/measureId))
+    (:foreign-key :govinfo-bulkdata-legislation/entityId))
 
-  (relation :govinfo-bulkdata-legislation/enactedAsPublicLaw
+  (relation :govinfo-bulkdata-legislation/promotedToPublicLaw
     (:from :govinfo-bulkdata-legislation/LegislativeMeasure)
     (:to :govinfo-bulkdata-legislation/PublicLaw)
-    (:foreign-key :govinfo-bulkdata-legislation/measureId))
+    (:foreign-key :govinfo-bulkdata-legislation/entityId))
+
+  (relation :govinfo-bulkdata-legislation/sourcedFromArchive
+    (:from :govinfo-bulkdata-legislation/BillVersion)
+    (:to :govinfo-bulkdata-legislation/SourceArchive)
+    (:foreign-key :govinfo-bulkdata-legislation/entityId))
 
   (relation :govinfo-bulkdata-legislation/dependsOnMeasure
     (:from :govinfo-bulkdata-legislation/DependencyEdge)
     (:to :govinfo-bulkdata-legislation/LegislativeMeasure)
-    (:foreign-key :govinfo-bulkdata-legislation/edgeId))
+    (:foreign-key :govinfo-bulkdata-legislation/entityId))
 
-  (relation :govinfo-bulkdata-legislation/containsEntry
-    (:from :govinfo-bulkdata-legislation/SourceArchive)
+  (relation :govinfo-bulkdata-legislation/indexedAsEntry
+    (:from :govinfo-bulkdata-legislation/PublicLaw)
     (:to :govinfo-bulkdata-legislation/IndexEntry)
-    (:foreign-key :govinfo-bulkdata-legislation/archiveId))
+    (:foreign-key :govinfo-bulkdata-legislation/entityId))
 
-  (relation :govinfo-bulkdata-legislation/indexedFromArchive
-    (:from :govinfo-bulkdata-legislation/IndexEntry)
-    (:to :govinfo-bulkdata-legislation/SourceArchive)
-    (:foreign-key :govinfo-bulkdata-legislation/entryId))
+  (cross-relation :govinfo-bulkdata-legislation/govinfoBulkdataLegislationToRepositoryAnchor
+    (:from :govinfo-bulkdata-legislation/LegislativeMeasure)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :govinfo-bulkdata-legislation/repositoryAnchorId))
+
+  (cross-relation :govinfo-bulkdata-legislation/govinfoBulkdataLegislationToCanonicalParent
+    (:from :govinfo-bulkdata-legislation/LegislativeMeasure)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :govinfo-bulkdata-legislation/canonicalTargetId))
 
   (action :govinfo-bulkdata-legislation/register-legislative-measure
     (:target :govinfo-bulkdata-legislation/LegislativeMeasure)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update a LegislativeMeasure record from parsed BILLSTATUS XML data, setting status, chamber, and full-text retrieval state."))
+    (:meaning "Register a new legislative measure from the 119th Congress into the ontology, setting initial ingestion flags and metadata."))
 
   (action :govinfo-bulkdata-legislation/ingest-bill-version
     (:target :govinfo-bulkdata-legislation/BillVersion)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a new bill version extracted from a source archive zip, computing its SHA-256 and linking it to the parent measure."))
+    (:meaning "Extract and ingest a specific version of a bill's full text from the source archive, computing the USLM SHA-256 digest."))
 
   (action :govinfo-bulkdata-legislation/promote-to-public-law
     (:target :govinfo-bulkdata-legislation/PublicLaw)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a PublicLaw record when a legislative measure has been enacted, linking it to the originating measure and its PLAW archive entry."))
+    (:meaning "Promote an enacted legislative measure to public law status, linking it to the PLAW archive and recording the enactment date."))
 
   (action :govinfo-bulkdata-legislation/extract-dependency-edge
     (:target :govinfo-bulkdata-legislation/DependencyEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a directed dependency edge between two measures from structured BILLSTATUS XML cross-reference data."))
+    (:meaning "Parse a BILLSTATUS record to extract a directed dependency edge between two legislative measures."))
 
   (action :govinfo-bulkdata-legislation/generate-index-entry
     (:target :govinfo-bulkdata-legislation/IndexEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create an index entry in laws.edn or relations.edn that maps a measure to its archive location and content hash for consumer navigation."))
+    (:meaning "Generate a consumer-facing index entry in laws.edn or relations.edn for a measure or public law."))
 
   (action :govinfo-bulkdata-legislation/verify-archive-integrity
     (:target :govinfo-bulkdata-legislation/SourceArchive)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recompute the SHA-256 checksum of a source archive and compare against the recorded value in source-catalog.edn."))
+    (:meaning "Recompute the SHA-256 digest of a source archive and compare against the recorded value in source-catalog.edn."))
 
 )
